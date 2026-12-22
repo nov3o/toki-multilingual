@@ -8,7 +8,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT = dict(size_mb=1000, threads=8, pretok="bytelevel", vocab=131072, norm="none", nlang=8)
 AXES = {
-    "threads": [2, 4, 16],
+    "threads": [1, 2, 4, 16],
     "vocab": [32768, 65536, 262144],
     "size_mb": [100, 10000],
     "nlang": [1, 4, 16, 32],

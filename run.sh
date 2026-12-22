@@ -9,7 +9,8 @@ cd "$(dirname "$0")"; RES=$1; mkdir -p $RES/runs; TSV=$RES/results.tsv
 D=$TM_DATA; B=$TM_BIN; PY=$TM_PY
 [ -f $TSV ] || echo -e "axis\tsize_mb\tthreads\tpretok\tvocab\tnorm\tnlang\ttrainer\trep\twall_s\tpeak_gb\ttrain_s\tfeed_s\tmerges\tmerges_md5\tmae\tmse\tstatus" > $TSV
 $PY make_templates.py templates || exit 1
-timeout_for() {  # <trainer> <size_mb> -> seconds
+timeout_for() {  # <trainer> <size_mb> <threads> -> seconds
+    [ "$3" = 1 ] && case $1 in h1974*) echo 21600; return;; esac
     case $1/$2 in
         h1974*/100) echo 3600 ;;  h1974*/*) echo 10800 ;;
         */100) echo 900 ;;  */1000) echo 2700 ;;  *) echo 10800 ;;
@@ -24,7 +25,7 @@ python3 grid.py list | while read axis size th pt v nm nl tr rep; do
     o=$RES/runs/${axis}_${size}_${th}_${pt}_${v}_${nm}_${nl}_${tr}_${rep}; rm -rf $o; mkdir -p $o
     if [ $tr = h1974py ]; then cmd="$PY py1974.py $D $langs $((size * 1000000)) $v $pt $nm $o"
     else cmd="$B/tmbench-$build $kind templates/${pt}_${nm}.json $D $langs $((size * 1000000)) $v $o $bl"; fi
-    T=$(timeout_for $tr $size); echo "$(date +%T) RUN $axis $size MB $th thr $pt $v $nm $nl langs $tr rep $rep (timeout $T s)"
+    T=$(timeout_for $tr $size $th); echo "$(date +%T) RUN $axis $size MB $th thr $pt $v $nm $nl langs $tr rep $rep (timeout $T s)"
     ( while sleep 60; do echo "$(date +%T) .. $tr running"; done ) & hb=$!
     RAYON_NUM_THREADS=$th timeout --kill-after=60 $T taskset -c 0-$((th - 1)) python3 tm.py $cmd < /dev/null > $o/log 2>&1; rc=$?
     kill $hb 2>/dev/null; wait $hb 2>/dev/null
