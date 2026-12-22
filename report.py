@@ -60,7 +60,7 @@ try:
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 except ImportError:
     sys.exit(0)
-for axis, xs, xl in [("nlang", [1, 4, 8, 16, 32], "languages"), ("threads", [2, 4, 8, 16], "threads"),
+for axis, xs, xl in [("nlang", [1, 2, 4, 8, 16, 32], "languages"), ("threads", [2, 4, 8, 16], "threads"),
                      ("size_mb", [100, 1000, 10000], "MB of text"), ("vocab", [32768, 65536, 131072, 262144], "vocab")]:
     fig, axs = plt.subplots(1, 3, figsize=(15, 4.2))
     for field, ax, yl in [("wall_s", axs[0], "time, s"), ("peak_gb", axs[1], "peak memory, GB"), ("mae", axs[2], "parity MAE")]:

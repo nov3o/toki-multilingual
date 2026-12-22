@@ -11,7 +11,7 @@ AXES = {
     "threads": [1, 2, 4, 16],
     "vocab": [32768, 65536, 262144],
     "size_mb": [100, 10000],
-    "nlang": [1, 4, 16, 32],
+    "nlang": [1, 2, 4, 16, 32],
 }
 # trainer -> (build, kind); h1974py is HF #1974 through the released Python package (tokenizers 0.23.3)
 TRAINERS = {
