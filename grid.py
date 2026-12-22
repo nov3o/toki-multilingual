@@ -10,9 +10,6 @@ DEFAULT = dict(size_mb=1000, threads=8, pretok="bytelevel", vocab=131072, norm="
 AXES = {
     "threads": [2, 4, 16],
     "vocab": [32768, 65536, 262144],
-    "pretok": ["llama3", "gpt4o", "whitespace", "whitespace_split", "metaspace", "bert", "punctuation", "digits",
-               "unicode_scripts", "char_delimiter"],
-    "norm": ["nfc", "nfd", "nfkc", "nfkd", "lowercase", "strip_accents", "nfkc_lowercase", "replace", "bert"],
     "size_mb": [100, 10000],
     "nlang": [1, 4, 16, 32],
 }
@@ -23,6 +20,7 @@ TRAINERS = {
     "h1974": ("hfmain", "parity"), "h1974py": ("py023", "parity"),
 }
 REPS = {"h1974": 1, "h1974py": 1}          # everything else twice
+# h1974py: default setting only (Python vs Rust check)
 SKIP = {("h1974", "size_mb", 10000), ("h1974py", "size_mb", 10000)}   # too slow: shown as "not run"
 
 
@@ -46,7 +44,7 @@ def settings():
 def runs():
     for axis, s in settings():
         for t in TRAINERS:
-            if (t, axis, s.get(axis)) in SKIP:
+            if (t, axis, s.get(axis)) in SKIP or (t == "h1974py" and axis != "default"):
                 continue
             for r in range(1, REPS.get(t, 2) + 1):
                 yield axis, s, t, r

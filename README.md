@@ -25,9 +25,9 @@ HF `tokenizers` 1.0 has no Python training API, so the Python axis exists only f
 ## Settings
 
 Default: 1 GB of text in total, 8 languages with equal bytes each, 8 threads, GPT-2 byte-level pre-tokenizer, vocab
-131072, no normalizer. Then one axis at a time (`grid.py`): threads 2 / 4 / 16; vocab 32k / 64k / 256k; 10
-pre-tokenizers; 9 normalizers; size 100 MB / 10 GB; languages 1 / 4 / 16 / 32. HF #1974 is not run at 10 GB
-(too slow; shown as "not run").
+131072, no normalizer. Then one axis at a time (`grid.py`): threads 2 / 4 / 16; vocab 32k / 64k / 256k; size
+100 MB / 10 GB; languages 1 / 4 / 16 / 32. HF #1974 is not run at 10 GB (too slow; shown as "not run"); its
+Python version runs at the default setting only.
 
 Languages (`langs.tsv`), in this order (N languages = the first N): en, zh, es, fr, de, ru, ja, pt, it, ar, ko, hi,
 nl, pl, tr, vi, id, fa, uk, sv, cs, th, el, he, ro, hu, da, fi, bn, no, bg, ms. `TM_LANGS=code,code,...` overrides it.
