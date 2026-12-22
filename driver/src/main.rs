@@ -40,12 +40,14 @@ thread_local! {
 
 /// the first `n` bytes of `path`, extended to the end of that line
 fn head(path: &str, n: usize) -> String {
-    let b = std::fs::read(path).unwrap_or_else(|e| panic!("{path}: {e}"));
-    let mut end = n.min(b.len());
-    while end < b.len() && b[end - 1] != b'\n' {
-        end += 1;
+    use std::io::{BufRead, Read};
+    let mut f = std::io::BufReader::new(std::fs::File::open(path).unwrap_or_else(|e| panic!("{path}: {e}")));
+    let mut b = Vec::with_capacity(n + 4096);
+    (&mut f).take(n as u64).read_to_end(&mut b).unwrap();
+    if b.last().is_some_and(|&c| c != b'\n') {
+        f.read_until(b'\n', &mut b).unwrap();
     }
-    String::from_utf8_lossy(&b[..end]).into_owned()
+    String::from_utf8_lossy(&b).into_owned()
 }
 
 fn main() {
