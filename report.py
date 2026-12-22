@@ -10,7 +10,7 @@ import grid
 res = sys.argv[1]
 import glob
 rows = [r for r in (r for f in sorted(glob.glob(f"{res}/**/results.tsv", recursive=True)) for r in csv.DictReader(open(f), delimiter="\t")) if r["trainer"] != "h1974py"]
-NAMES = {"compact": "compact (#2541)", "t2501": "#2501-based", "pcompact": "parity-compact", "p2501": "parity-2501",
+NAMES = {"t2501": "#2501-based", "compact": "compact (#2541)", "p2501": "parity-2501", "pcompact": "parity-compact",
          "h1974": "HF #1974"}
 KEYS = ["size_mb", "threads", "pretok", "vocab", "norm", "nlang"]
 cell = collections.defaultdict(list)

@@ -6,45 +6,45 @@ language vs their mean (0 = uniform).
 
 ## Training time, s (wall, whole process)
 
-| setting | compact (#2541) | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|---|
-| default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 51.2 | 28.8 | 89.5 | 44.7 | 1192.4 |
-| 1 threads | 117.9 | 92.6 | 155.0 | 102.1 | 959.8 |
-| 2 threads | 75.8 | 71.7 | 153.5 | 84.2 | 1341.7 |
-| 4 threads | 53.2 | 43.5 | 102.7 | 76.3 | 1055.9 |
-| 16 threads | 43.1 | 17.8 | 66.8 | 47.7 | 1072.7 |
-| 32768 | 30.3 | 27.8 | 78.2 | 43.4 | 747.0 |
-| 65536 | 33.0 | 27.0 | 83.3 | 47.3 | 923.0 |
-| 262144 | 51.1 | 37.9 | 82.1 | 55.6 | 1215.4 |
-| 0.1 GB | 6.2 | 4.2 | 20.2 | 10.5 | 320.8 |
-| 10 GB | 363.0 | 247.1 | 521.0 | 453.7 | not run |
-| 1 languages | 15.7 | 10.4 | 23.0 | 25.0 | 107.2 |
-| 4 languages | 40.5 | 25.7 | 76.3 | 33.2 | 464.6 |
-| 16 languages | 32.1 | 23.8 | 80.3 | 49.5 | 1537.7 |
-| 32 languages | 46.5 | 28.0 | 66.9 | 39.5 | 1985.3 |
+| default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 28.8 | 51.2 | 44.7 | 89.5 | 1192.4 |
+| 1 threads | 92.6 | 117.9 | 102.1 | 155.0 | 959.8 |
+| 2 threads | 71.7 | 75.8 | 84.2 | 153.5 | 1341.7 |
+| 4 threads | 43.5 | 53.2 | 76.3 | 102.7 | 1055.9 |
+| 16 threads | 17.8 | 43.1 | 47.7 | 66.8 | 1072.7 |
+| 32768 | 27.8 | 30.3 | 43.4 | 78.2 | 747.0 |
+| 65536 | 27.0 | 33.0 | 47.3 | 83.3 | 923.0 |
+| 262144 | 37.9 | 51.1 | 55.6 | 82.1 | 1215.4 |
+| 0.1 GB | 4.2 | 6.2 | 10.5 | 20.2 | 320.8 |
+| 10 GB | 247.1 | 363.0 | 453.7 | 521.0 | not run |
+| 1 languages | 10.4 | 15.7 | 25.0 | 23.0 | 107.2 |
+| 4 languages | 25.7 | 40.5 | 33.2 | 76.3 | 464.6 |
+| 16 languages | 23.8 | 32.1 | 49.5 | 80.3 | 1537.7 |
+| 32 languages | 28.0 | 46.5 | 39.5 | 66.9 | 1985.3 |
 
 ## Peak memory, GB
 
-| setting | compact (#2541) | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|---|
-| default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 6.61 | 4.01 | 7.68 | 5.09 | 42.63 |
-| 1 threads | 6.42 | 4.19 | 7.48 | 4.83 | 42.25 |
-| 2 threads | 6.49 | 3.97 | 7.47 | 4.86 | 42.43 |
-| 4 threads | 6.54 | 3.96 | 7.44 | 4.91 | 42.31 |
-| 16 threads | 6.69 | 4.12 | 7.74 | 5.49 | 43.03 |
-| 32768 | 5.78 | 3.40 | 7.43 | 4.33 | 41.80 |
-| 65536 | 6.08 | 3.93 | 7.46 | 4.76 | 42.58 |
-| 262144 | 7.14 | 4.09 | 8.22 | 5.21 | 43.29 |
-| 0.1 GB | 1.22 | 0.86 | 1.46 | 1.00 | 6.12 |
-| 10 GB | 50.34 | 31.69 | 65.94 | 37.01 | not run |
+| default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 4.01 | 6.61 | 5.09 | 7.68 | 42.63 |
+| 1 threads | 4.19 | 6.42 | 4.83 | 7.48 | 42.25 |
+| 2 threads | 3.97 | 6.49 | 4.86 | 7.47 | 42.43 |
+| 4 threads | 3.96 | 6.54 | 4.91 | 7.44 | 42.31 |
+| 16 threads | 4.12 | 6.69 | 5.49 | 7.74 | 43.03 |
+| 32768 | 3.40 | 5.78 | 4.33 | 7.43 | 41.80 |
+| 65536 | 3.93 | 6.08 | 4.76 | 7.46 | 42.58 |
+| 262144 | 4.09 | 7.14 | 5.21 | 8.22 | 43.29 |
+| 0.1 GB | 0.86 | 1.22 | 1.00 | 1.46 | 6.12 |
+| 10 GB | 31.69 | 50.34 | 37.01 | 65.94 | not run |
 | 1 languages | 1.87 | 1.87 | 1.87 | 1.87 | 3.56 |
-| 4 languages | 4.67 | 3.26 | 5.32 | 3.92 | 28.85 |
-| 16 languages | 5.21 | 3.46 | 6.85 | 4.39 | 32.78 |
-| 32 languages | 4.82 | 3.45 | 6.57 | 4.02 | 28.96 |
+| 4 languages | 3.26 | 4.67 | 3.92 | 5.32 | 28.85 |
+| 16 languages | 3.46 | 5.21 | 4.39 | 6.85 | 32.78 |
+| 32 languages | 3.45 | 4.82 | 4.02 | 6.57 | 28.96 |
 
 ## Parity MAE vs uniform (FLORES+ devtest)
 
-| setting | compact (#2541) | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 0.0877 | 0.0877 | 0.0108 | 0.0108 | 0.0108 |
 | 1 threads | 0.0877 | 0.0877 | 0.0108 | 0.0108 | 0.0108 |
@@ -63,7 +63,7 @@ language vs their mean (0 = uniform).
 
 ## Parity MSE vs uniform
 
-| setting | compact (#2541) | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 0.0095 | 0.0095 | 0.0001 | 0.0001 | 0.0001 |
 | 1 threads | 0.0095 | 0.0095 | 0.0001 | 0.0001 | 0.0001 |
@@ -82,8 +82,8 @@ language vs their mean (0 = uniform).
 
 ## Merges agree (md5 of merges.txt, default setting)
 
-- compact (#2541): 1c12072c184b
 - #2501-based: 1c12072c184b
-- parity-compact: 9dde1814cc6c
+- compact (#2541): 1c12072c184b
 - parity-2501: 9dde1814cc6c
+- parity-compact: 9dde1814cc6c
 - HF #1974: 9dde1814cc6c

@@ -11,10 +11,10 @@ That makes parity-2501 **27× faster with 8× less memory**.
 
 | trainer | kind | time, s | peak memory, GB | parity MAE |
 |---|---|---|---|---|
-| compact ([#2541](https://github.com/huggingface/tokenizers/pull/2541)) | plain | 51 | 6.6 | 0.088 |
 | #2501-based | plain | **29** | **4.0** | 0.088 |
-| parity-compact | parity-aware | 90 | 7.7 | **0.011** |
+| compact ([#2541](https://github.com/huggingface/tokenizers/pull/2541)) | plain | 51 | 6.6 | 0.088 |
 | **parity-2501** | parity-aware | **45** | **5.1** | **0.011** |
+| parity-compact | parity-aware | 90 | 7.7 | **0.011** |
 | HF #1974 (`main`) | parity-aware | 1192 | 42.6 | **0.011** |
 
 - **Same output.** In every setting, all parity-aware trainers learn identical merges. The two plain trainers also
@@ -35,13 +35,13 @@ whole process, including reading the text and pre-tokenization. Full tables, MSE
 
 #### Languages (1 GB in total, equal bytes per language)
 
-| languages | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| languages | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
-| 1 | 15.7 s, 1.9 GB | 10.4 s, 1.9 GB | 23.0 s, 1.9 GB | 25.0 s, 1.9 GB | 107 s, 3.6 GB |
-| 4 | 40.5 s, 4.7 GB | 25.7 s, 3.3 GB | 76.3 s, 5.3 GB | 33.2 s, 3.9 GB | 465 s, 28.9 GB |
-| **8** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
-| 16 | 32.1 s, 5.2 GB | 23.8 s, 3.5 GB | 80.3 s, 6.9 GB | 49.5 s, 4.4 GB | 1538 s, 32.8 GB |
-| 32 | 46.5 s, 4.8 GB | 28.0 s, 3.5 GB | 66.9 s, 6.6 GB | 39.5 s, 4.0 GB | 1985 s, 29.0 GB |
+| 1 | 10.4 s, 1.9 GB | 15.7 s, 1.9 GB | 25.0 s, 1.9 GB | 23.0 s, 1.9 GB | 107 s, 3.6 GB |
+| 4 | 25.7 s, 3.3 GB | 40.5 s, 4.7 GB | 33.2 s, 3.9 GB | 76.3 s, 5.3 GB | 465 s, 28.9 GB |
+| **8** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB |
+| 16 | 23.8 s, 3.5 GB | 32.1 s, 5.2 GB | 49.5 s, 4.4 GB | 80.3 s, 6.9 GB | 1538 s, 32.8 GB |
+| 32 | 28.0 s, 3.5 GB | 46.5 s, 4.8 GB | 39.5 s, 4.0 GB | 66.9 s, 6.6 GB | 1985 s, 29.0 GB |
 
 | languages | parity MAE, plain | parity MAE, parity-aware (all three) |
 |---|---|---|
@@ -53,32 +53,32 @@ whole process, including reading the text and pre-tokenization. Full tables, MSE
 
 #### Threads
 
-| threads | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| threads | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
-| 1 | 117.9 s, 6.4 GB | 92.6 s, 4.2 GB | 155.0 s, 7.5 GB | 102.1 s, 4.8 GB | 960 s, 42.3 GB |
-| 2 | 75.8 s, 6.5 GB | 71.7 s, 4.0 GB | 153.5 s, 7.5 GB | 84.2 s, 4.9 GB | 1342 s, 42.4 GB |
-| 4 | 53.2 s, 6.5 GB | 43.5 s, 4.0 GB | 102.7 s, 7.4 GB | 76.3 s, 4.9 GB | 1056 s, 42.3 GB |
-| **8** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
-| 16 | 43.1 s, 6.7 GB | 17.8 s, 4.1 GB | 66.8 s, 7.7 GB | 47.7 s, 5.5 GB | 1073 s, 43.0 GB |
+| 1 | 92.6 s, 4.2 GB | 117.9 s, 6.4 GB | 102.1 s, 4.8 GB | 155.0 s, 7.5 GB | 960 s, 42.3 GB |
+| 2 | 71.7 s, 4.0 GB | 75.8 s, 6.5 GB | 84.2 s, 4.9 GB | 153.5 s, 7.5 GB | 1342 s, 42.4 GB |
+| 4 | 43.5 s, 4.0 GB | 53.2 s, 6.5 GB | 76.3 s, 4.9 GB | 102.7 s, 7.4 GB | 1056 s, 42.3 GB |
+| **8** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB |
+| 16 | 17.8 s, 4.1 GB | 43.1 s, 6.7 GB | 47.7 s, 5.5 GB | 66.8 s, 7.7 GB | 1073 s, 43.0 GB |
 
 ![threads](results/r1/fig_threads.png)
 
 #### Vocab
 
-| vocab | compact | #2501-based | parity-compact | parity-2501 | HF #1974 | parity MAE plain → parity-aware |
+| vocab | #2501-based | compact | parity-2501 | parity-compact | HF #1974 | parity MAE plain → parity-aware |
 |---|---|---|---|---|---|---|
-| 32k | 30.3 s, 5.8 GB | 27.8 s, 3.4 GB | 78.2 s, 7.4 GB | 43.4 s, 4.3 GB | 747 s, 41.8 GB | 0.094 → 0.008 |
-| 64k | 33.0 s, 6.1 GB | 27.0 s, 3.9 GB | 83.3 s, 7.5 GB | 47.3 s, 4.8 GB | 923 s, 42.6 GB | 0.090 → 0.008 |
-| **128k** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB | 0.088 → 0.011 |
-| 256k | 51.1 s, 7.1 GB | 37.9 s, 4.1 GB | 82.1 s, 8.2 GB | 55.6 s, 5.2 GB | 1215 s, 43.3 GB | 0.089 → 0.026 |
+| 32k | 27.8 s, 3.4 GB | 30.3 s, 5.8 GB | 43.4 s, 4.3 GB | 78.2 s, 7.4 GB | 747 s, 41.8 GB | 0.094 → 0.008 |
+| 64k | 27.0 s, 3.9 GB | 33.0 s, 6.1 GB | 47.3 s, 4.8 GB | 83.3 s, 7.5 GB | 923 s, 42.6 GB | 0.090 → 0.008 |
+| **128k** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB | 0.088 → 0.011 |
+| 256k | 37.9 s, 4.1 GB | 51.1 s, 7.1 GB | 55.6 s, 5.2 GB | 82.1 s, 8.2 GB | 1215 s, 43.3 GB | 0.089 → 0.026 |
 
 #### Size
 
-| size | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+| size | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
-| 100 MB | 6.2 s, 1.2 GB | 4.2 s, 0.9 GB | 20.2 s, 1.5 GB | 10.5 s, 1.0 GB | 321 s, 6.1 GB |
-| **1 GB** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
-| 10 GB | 363 s, 50.3 GB | 247 s, 31.7 GB | 521 s, 65.9 GB | 454 s, 37.0 GB | not run (too slow) |
+| 100 MB | 4.2 s, 0.9 GB | 6.2 s, 1.2 GB | 10.5 s, 1.0 GB | 20.2 s, 1.5 GB | 321 s, 6.1 GB |
+| **1 GB** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB |
+| 10 GB | 247 s, 31.7 GB | 363 s, 50.3 GB | 454 s, 37.0 GB | 521 s, 65.9 GB | not run (too slow) |
 
 **Noise:** the 10 jobs ran side by side on shared nodes and read the text from network storage. Short runs carry a
 few seconds of noise, e.g. compact on 4 vs 8 threads (53 vs 51 s), or 16 vs 8 languages. The large gaps (#1974 vs
@@ -88,10 +88,10 @@ the rest) are far outside it.
 
 | name | what | code |
 |---|---|---|
-| compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | #2501-based | plain BPE on the [#2501](https://github.com/huggingface/tokenizers/pull/2501) engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
-| parity-compact | parity-aware BPE on the compact trainer's engine | branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
+| compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | parity-2501 | parity-aware BPE on the #2501 engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
+| parity-compact | parity-aware BPE on the compact trainer's engine | branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | HF #1974 | parity-aware BPE as merged in HF `main` | [huggingface/tokenizers#1974](https://github.com/huggingface/tokenizers/pull/1974) |
 
 Parity-aware BPE: Foroutan, Meister et al.,
