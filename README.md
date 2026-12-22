@@ -14,8 +14,7 @@ give identical merges and parity (MAE 0.011 vs 0.088 for plain BPE); time and pe
 | #2501-based | 29 | 4.0 |
 | parity-compact | 90 | 7.7 |
 | parity-2501 | 45 | 5.1 |
-| HF #1974 (Rust) | 1192 | 42.6 |
-| HF #1974 (Python 0.23.3) | 1083 | 46.9 |
+| HF #1974 | 1192 | 42.6 |
 
 parity-2501 is 27x faster than HF #1974 with 8x less memory; #1974 does not get faster with more threads (960 s on
 1 thread, 1073 s on 16). Wall time includes reading the text from network storage and pre-tokenization; the jobs
@@ -30,12 +29,11 @@ ran side by side on shared nodes, so expect a few seconds of noise on the short 
 | parity-compact | parity-aware BPE on the compact trainer's engine | branch `parity-compact` |
 | parity-2501 | parity-aware BPE on the #2501 engine | branch `parity-2501` |
 | HF #1974 (Rust) | parity-aware BPE as merged in HF main ([#1974](https://github.com/huggingface/tokenizers/pull/1974)) | HF main |
-| HF #1974 (Python) | the same, through the released Python package `tokenizers` 0.23.3 | PyPI |
 
 Parity-aware BPE: Foroutan, Meister et al., [Parity-Aware Byte-Pair Encoding](https://arxiv.org/abs/2508.04796):
 each merge goes to the language that is currently compressed worst on a parallel dev set.
 
-HF `tokenizers` 1.0 has no Python training API, so the Python axis exists only for HF #1974 (0.23.3).
+All runs are from Rust (HF `tokenizers` 1.0 has no Python training API yet).
 
 ## Settings
 

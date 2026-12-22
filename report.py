@@ -9,9 +9,9 @@ import grid
 
 res = sys.argv[1]
 import glob
-rows = [r for f in sorted(glob.glob(f"{res}/**/results.tsv", recursive=True)) for r in csv.DictReader(open(f), delimiter="\t")]
+rows = [r for r in (r for f in sorted(glob.glob(f"{res}/**/results.tsv", recursive=True)) for r in csv.DictReader(open(f), delimiter="\t")) if r["trainer"] != "h1974py"]
 NAMES = {"compact": "compact (#2541)", "t2501": "#2501-based", "pcompact": "parity-compact", "p2501": "parity-2501",
-         "h1974": "HF #1974 (Rust)", "h1974py": "HF #1974 (Python 0.23.3)"}
+         "h1974": "HF #1974"}
 KEYS = ["size_mb", "threads", "pretok", "vocab", "norm", "nlang"]
 cell = collections.defaultdict(list)
 status = {}
@@ -44,14 +44,14 @@ def label(axis, s):
 out = ["# toki-multilingual results", "", __doc__.split("\n\n", 1)[1].strip(), ""]
 for field, title in [("wall_s", "Training time, s (wall, whole process)"), ("peak_gb", "Peak memory, GB"),
                      ("mae", "Parity MAE vs uniform (FLORES+ devtest)"), ("mse", "Parity MSE vs uniform")]:
-    out += [f"## {title}", "", "| setting | " + " | ".join(NAMES[t] for t in grid.TRAINERS) + " |",
+    out += [f"## {title}", "", "| setting | " + " | ".join(NAMES[t] for t in NAMES) + " |",
             "|---|" + "---|" * len(grid.TRAINERS)]
     for axis, s in grid.settings():
-        out.append(f"| {label(axis, s)} | " + " | ".join(get(axis, s, t, field) or "–" for t in grid.TRAINERS) + " |")
+        out.append(f"| {label(axis, s)} | " + " | ".join(get(axis, s, t, field) or "–" for t in NAMES) + " |")
     out.append("")
 # same merges? (parity trainers should agree with each other, plain ones with each other)
 out += ["## Merges agree (md5 of merges.txt, default setting)", ""]
-for t in grid.TRAINERS:
+for t in NAMES:
     k = ("default",) + tuple(str(grid.DEFAULT[x]) for x in KEYS) + (t,)
     out.append(f"- {NAMES[t]}: {', '.join(sorted({r['merges_md5'] for r in cell.get(k, [])})) or '–'}")
 open(f"{res}/TABLES.md", "w").write("\n".join(out) + "\n")
@@ -64,7 +64,7 @@ for axis, xs, xl in [("nlang", [1, 4, 8, 16, 32], "languages"), ("threads", [2, 
                      ("size_mb", [100, 1000, 10000], "MB of text"), ("vocab", [32768, 65536, 131072, 262144], "vocab")]:
     fig, axs = plt.subplots(1, 3, figsize=(15, 4.2))
     for field, ax, yl in [("wall_s", axs[0], "time, s"), ("peak_gb", axs[1], "peak memory, GB"), ("mae", axs[2], "parity MAE")]:
-        for t in grid.TRAINERS:
+        for t in NAMES:
             px, py = [], []
             for x in xs:
                 s = dict(grid.DEFAULT); s[axis] = x
