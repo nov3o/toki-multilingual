@@ -4,6 +4,10 @@ BPE training on many languages at once: plain and **parity-aware** BPE, time, pe
 vocab tokenizes the same content in each language). Same settings as the [toki](https://github.com/nov3o/toki)
 benchmark, plus a new axis: the number of languages.
 
+**toki** here is toki's trainer, which is built on Yikai Liao's parallel BPE trainer,
+[huggingface/tokenizers#2501](https://github.com/huggingface/tokenizers/pull/2501); parity-toki adds parity-aware
+BPE on top of it.
+
 **At the default setting (1 GB, 8 languages, 8 threads, vocab 131 072):** our parity-aware trainer on toki's engine
 (parity-toki) trains in **45 s with 5.1 GB**. HF `main`'s parity-aware trainer
 ([#1974](https://github.com/huggingface/tokenizers/pull/1974)) takes **1192 s and 42.6 GB** for the **same merges**.
@@ -157,5 +161,9 @@ python3 report.py <results dir>               # TABLES.md and figures
 ```
 
 ## Acknowledgements
+
+toki's trainer, and so toki and parity-toki here, is built on Yikai Liao's
+[PR #2501](https://github.com/huggingface/tokenizers/pull/2501). Parity-aware BPE is from Foroutan, Meister, Paul and
+Niklaus ([arXiv 2508.04796](https://arxiv.org/abs/2508.04796)); HF #1974 is Clara Meister's implementation.
 
 The experiments ran on the EPFL RCP cluster. Thanks to EPFL RCP for the compute.
