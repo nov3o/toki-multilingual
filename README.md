@@ -35,9 +35,13 @@ whole process, including reading the text and pre-tokenization. Full tables, MSE
 
 #### Languages (1 GB in total, equal bytes per language)
 
+N languages = the first N of the list below, so 2 = English + Chinese (500 MB each). Chinese has no spaces, so its
+pre-tokens are long and mostly unique: that is why 2 languages costs more time and memory than 8.
+
 | languages | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
 | 1 | 10.4 s, 1.9 GB | 15.7 s, 1.9 GB | 25.0 s, 1.9 GB | 23.0 s, 1.9 GB | 107 s, 3.6 GB |
+| 2 | 39.9 s, 5.5 GB | 69.0 s, 8.3 GB | 64.2 s, 6.1 GB | 126.4 s, 9.9 GB | 1316 s, 60.2 GB |
 | 4 | 25.7 s, 3.3 GB | 40.5 s, 4.7 GB | 33.2 s, 3.9 GB | 76.3 s, 5.3 GB | 465 s, 28.9 GB |
 | **8** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB |
 | 16 | 23.8 s, 3.5 GB | 32.1 s, 5.2 GB | 49.5 s, 4.4 GB | 80.3 s, 6.9 GB | 1538 s, 32.8 GB |
@@ -46,10 +50,17 @@ whole process, including reading the text and pre-tokenization. Full tables, MSE
 | languages | parity MAE, plain | parity MAE, parity-aware (all three) |
 |---|---|---|
 | 1 | 0 | 0 |
+| 2 | 0.070 | **0.008** |
 | 4 | 0.122 | **0.025** |
 | 8 | 0.088 | **0.011** |
-| 16 | 0.176 | **0.142** |
+| 16 | 0.176 | **0.142** (Hindi, see below) |
 | 32 | 0.205 | **0.074** |
+
+**Hindi and Bengali** stay at about 2× the mean token count even with parity-aware BPE (Hindi 2.14× at 16
+languages; Bengali 1.66× and Hindi 1.52× at 32). The GPT-2 regex keeps letters together with `\p{L}+`, and their vowel
+signs and virama are combining marks (`Mn`/`Mc`), not letters, so a word is cut into small pieces at almost every
+vowel sign and no merge can join them. This limits every trainer equally; the other languages end within ±8% of the
+mean.
 
 #### Threads
 
