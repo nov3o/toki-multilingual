@@ -1,0 +1,34 @@
+# order = default order of the language axis (by usage); N languages = the first N lines
+# code	source	flores
+en	fineweb	eng_Latn
+zh	cmn_Hani	cmn_Hans
+es	spa_Latn	spa_Latn
+fr	fra_Latn	fra_Latn
+de	deu_Latn	deu_Latn
+ru	rus_Cyrl	rus_Cyrl
+ja	jpn_Jpan	jpn_Jpan
+pt	por_Latn	por_Latn
+it	ita_Latn	ita_Latn
+ar	arb_Arab	arb_Arab
+ko	kor_Hang	kor_Hang
+hi	hin_Deva	hin_Deva
+nl	nld_Latn	nld_Latn
+pl	pol_Latn	pol_Latn
+tr	tur_Latn	tur_Latn
+vi	vie_Latn	vie_Latn
+id	ind_Latn	ind_Latn
+fa	fas_Arab	pes_Arab
+uk	ukr_Cyrl	ukr_Cyrl
+sv	swe_Latn	swe_Latn
+cs	ces_Latn	ces_Latn
+th	tha_Thai	tha_Thai
+el	ell_Grek	ell_Grek
+he	heb_Hebr	heb_Hebr
+ro	ron_Latn	ron_Latn
+hu	hun_Latn	hun_Latn
+da	dan_Latn	dan_Latn
+fi	fin_Latn	fin_Latn
+bn	ben_Beng	ben_Beng
+no	nob_Latn	nob_Latn
+bg	bul_Cyrl	bul_Cyrl
+ms	zsm_Latn	zsm_Latn
