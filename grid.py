@@ -19,7 +19,7 @@ TRAINERS = {
     "pcompact": ("pc", "parity"), "p2501": ("p2501", "parity"),
     "h1974": ("hfmain", "parity"), "h1974py": ("py023", "parity"),
 }
-REPS = {"h1974": 1, "h1974py": 1}          # everything else twice
+REPS = {}                                  # every run once
 # h1974py: default setting only (Python vs Rust check)
 SKIP = {("h1974", "size_mb", 10000), ("h1974py", "size_mb", 10000)}   # too slow: shown as "not run"
 
@@ -46,7 +46,7 @@ def runs():
         for t in TRAINERS:
             if (t, axis, s.get(axis)) in SKIP or (t == "h1974py" and axis != "default"):
                 continue
-            for r in range(1, REPS.get(t, 2) + 1):
+            for r in range(1, REPS.get(t, 1) + 1):
                 yield axis, s, t, r
 
 
