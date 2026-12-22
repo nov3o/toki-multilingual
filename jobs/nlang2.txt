@@ -1,5 +1,0 @@
-nlang 1000 8 bytelevel 131072 none 2 compact 1
-nlang 1000 8 bytelevel 131072 none 2 t2501 1
-nlang 1000 8 bytelevel 131072 none 2 pcompact 1
-nlang 1000 8 bytelevel 131072 none 2 p2501 1
-nlang 1000 8 bytelevel 131072 none 2 h1974 1

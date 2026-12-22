@@ -1,9 +1,0 @@
-default 1000 8 bytelevel 131072 none 8 h1974 1
-vocab 1000 8 bytelevel 32768 none 8 h1974 1
-size_mb 10000 8 bytelevel 131072 none 8 p2501 1
-nlang 1000 8 bytelevel 131072 none 32 pcompact 1
-vocab 1000 8 bytelevel 262144 none 8 t2501 1
-nlang 1000 8 bytelevel 131072 none 16 p2501 1
-nlang 1000 8 bytelevel 131072 none 4 t2501 1
-nlang 1000 8 bytelevel 131072 none 1 compact 1
-vocab 1000 8 bytelevel 32768 none 8 t2501 1

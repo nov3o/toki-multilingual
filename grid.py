@@ -17,9 +17,9 @@ AXES = {
 TRAINERS = {
     "compact": ("pc", "plain"), "t2501": ("p2501", "plain"),
     "pcompact": ("pc", "parity"), "p2501": ("p2501", "parity"),
-    "h1974": ("hfmain", "parity"), "h1974py": ("py023", "parity"),
+    "h1974": ("hfmain", "parity"),
 }
-REPS = {}                                  # every run once
+REPS = [int(x) for x in os.environ.get("TM_REPS", "1").split(",")]   # repeat numbers to run (r1 = 1; reruns 2,3)
 # h1974py: default setting only (Python vs Rust check)
 SKIP = {("h1974", "size_mb", 10000), ("h1974py", "size_mb", 10000)}   # too slow: shown as "not run"
 
@@ -46,7 +46,7 @@ def runs():
         for t in TRAINERS:
             if (t, axis, s.get(axis)) in SKIP or (t == "h1974py" and axis != "default"):
                 continue
-            for r in range(1, REPS.get(t, 1) + 1):
+            for r in REPS:
                 yield axis, s, t, r
 
 
@@ -59,11 +59,20 @@ def bytes_needed():
     return need
 
 
+MEASURED = {}
+for _f in __import__("glob").glob(os.path.join(HERE, "results/r1/*.tsv")):
+    for _r in __import__("csv").DictReader(open(_f), delimiter="\t"):
+        MEASURED[(_r["size_mb"], _r["threads"], _r["vocab"], _r["nlang"], _r["trainer"])] = float(_r["wall_s"])
+
+
 def cost(s, t):
+    k = (str(s["size_mb"]), str(s["threads"]), str(s["vocab"]), str(s["nlang"]), t)
+    if k in MEASURED:                       # measured wall time from the first pass
+        return MEASURED[k]
     """rough seconds of one run, from the 100 MB calibration and the earlier 1 GB runs (only to balance the jobs)"""
     base = 2400 if t.startswith("h1974") else 60
     f = {1: 5, 2: 3, 4: 1.7, 8: 1, 16: 0.8}[s["threads"]] * {32768: 0.4, 65536: 0.6, 131072: 1, 262144: 1.6}[s["vocab"]]
-    f *= {100: 0.13, 1000: 1, 10000: 12}[s["size_mb"]] * {1: 0.5, 4: 0.8, 8: 1, 16: 1.5, 32: 2.5}[s["nlang"]]
+    f *= {100: 0.13, 1000: 1, 10000: 12}[s["size_mb"]] * {1: 0.5, 2: 1.2, 4: 0.8, 8: 1, 16: 1.5, 32: 2.5}[s["nlang"]]
     return base * f
 
 
