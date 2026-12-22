@@ -13,15 +13,15 @@ def lab(k):
     a, s, th, v, n = k
     return {"default": "default", "size_mb": f"{int(s)/1000:g} GB", "threads": f"{th} thr",
             "vocab": f"vocab {int(v)//1024}k", "nlang": f"{n} langs"}[a]
-pairs = [("parity-2501 / #2501-based", "p2501", "t2501"), ("parity-compact / compact", "pcompact", "compact"),
-         ("HF #1974 / parity-2501", "h1974", "p2501")]
+pairs = [("parity-toki / toki", "p2501", "t2501"), ("parity-compact / compact", "pcompact", "compact"),
+         ("HF #1974 / parity-toki", "h1974", "p2501")]
 rows = []
 for name, a, b in pairs:
     rows.append((name, [(lab(k), k[0], d[a] / d[b]) for k, d in t.items() if a in d and b in d]))
 m = {}
 for r in csv.DictReader(open(yk)):
     m.setdefault(r["case"], {})[r["arm"]] = float(r["median_pipeline_seconds"])
-rows.append(("HF main / #2501 (toki, 0.5 GB)", [(c, "toki", d["baseline"] / d["pr2501"]) for c, d in m.items()]))
+mp = [d["baseline"] / d["pr2501"] for d in m.values()]
 
 import statistics as S
 tk = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -29,10 +29,9 @@ for r in csv.DictReader(open(sys.argv[3]), delimiter="\t"):
     if r["task"] == "train":
         tk[tuple(r[k] for k in ("axis", "dataset", "size", "threads", "pretok", "vocab", "norm"))][r["impl"]].append(float(r["wall_s"]))
 po = [S.median(d["pr2501"]) / S.median(d["ours"]) for d in tk.values() if "pr2501" in d and "ours" in d]
-mp = [p[2] for p in rows[-1][1]]
 est = (min(mp) * min(po), S.median(mp) * S.median(po), max(mp) * max(po))
 
-COL = {"default": "#222222", "threads": "#1f77b4", "vocab": "#2ca02c", "size_mb": "#d62728", "nlang": "#9467bd", "toki": "#ff7f0e"}
+COL = {"default": "#222222", "threads": "#1f77b4", "vocab": "#2ca02c", "size_mb": "#d62728", "nlang": "#9467bd"}
 fig, ax = plt.subplots(figsize=(10, 6))
 out = ["| ratio | min | median | max | settings |", "|---|---|---|---|---|"]
 for i, (name, pts) in enumerate(rows):
@@ -58,7 +57,7 @@ ax.set_xscale("log"); ax.axvline(1, color="#bbb", ls="--", lw=1)
 ax.set_xlabel("time ratio (×, log scale): how many times slower the first trainer is")
 ax.set_xlim(0.8, 300); ax.set_xticks([1, 2, 5, 10, 20, 50, 100, 200]); ax.set_xticklabels(["1×", "2×", "5×", "10×", "20×", "50×", "100×", "200×"]); ax.grid(axis="x", alpha=0.3, which="both")
 for k, c in COL.items():
-    ax.scatter([], [], color=c, label={"size_mb": "size", "nlang": "languages", "toki": "toki samples (code, en, zh, zh-ws)"}.get(k, k))
+    ax.scatter([], [], color=c, label={"size_mb": "size", "nlang": "languages"}.get(k, k))
 ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=6, frameon=False)
 fig.tight_layout(); fig.savefig(f"{res}/fig_ratio.png", dpi=140)
 print("\n".join(out))

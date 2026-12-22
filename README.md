@@ -4,16 +4,16 @@ BPE training on many languages at once: plain and **parity-aware** BPE, time, pe
 vocab tokenizes the same content in each language). Same settings as the [toki](https://github.com/nov3o/toki)
 benchmark, plus a new axis: the number of languages.
 
-**At the default setting (1 GB, 8 languages, 8 threads, vocab 131 072):** our parity-aware trainer on the #2501
-engine (parity-2501) trains in **45 s with 5.1 GB**. HF `main`'s parity-aware trainer
+**At the default setting (1 GB, 8 languages, 8 threads, vocab 131 072):** our parity-aware trainer on toki's engine
+(parity-toki) trains in **45 s with 5.1 GB**. HF `main`'s parity-aware trainer
 ([#1974](https://github.com/huggingface/tokenizers/pull/1974)) takes **1192 s and 42.6 GB** for the **same merges**.
-That makes parity-2501 **27× faster with 8× less memory**.
+That makes parity-toki **27× faster with 8× less memory**.
 
 | trainer | kind | time, s | peak memory, GB | parity MAE |
 |---|---|---|---|---|
-| #2501-based | plain | **29** | **4.0** | 0.088 |
+| toki | plain | **29** | **4.0** | 0.088 |
 | compact ([#2541](https://github.com/huggingface/tokenizers/pull/2541)) | plain | 51 | 6.6 | 0.088 |
-| **parity-2501** | parity-aware | **45** | **5.1** | **0.011** |
+| **parity-toki** | parity-aware | **45** | **5.1** | **0.011** |
 | parity-compact | parity-aware | 90 | 7.7 | **0.011** |
 | HF #1974 (`main`) | parity-aware | 1192 | 42.6 | **0.011** |
 
@@ -38,7 +38,7 @@ whole process, including reading the text and pre-tokenization. Full tables, MSE
 N languages = the first N of the list below, so 2 = English + Chinese (500 MB each). Chinese has no spaces, so its
 pre-tokens are long and mostly unique: that is why 2 languages costs more time and memory than 8.
 
-| languages | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
+| languages | toki | compact | parity-toki | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
 | 1 | 10.4 s, 1.9 GB | 15.7 s, 1.9 GB | 25.0 s, 1.9 GB | 23.0 s, 1.9 GB | 107 s, 3.6 GB |
 | 2 | 39.9 s, 5.5 GB | 69.0 s, 8.3 GB | 64.2 s, 6.1 GB | 126.4 s, 9.9 GB | 1316 s, 60.2 GB |
@@ -63,7 +63,7 @@ vowel sign and no merge can join them. This limits every trainer equally. The ot
 
 #### Threads
 
-| threads | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
+| threads | toki | compact | parity-toki | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
 | 1 | 92.6 s, 4.2 GB | 117.9 s, 6.4 GB | 102.1 s, 4.8 GB | 155.0 s, 7.5 GB | 960 s, 42.3 GB |
 | 2 | 71.7 s, 4.0 GB | 75.8 s, 6.5 GB | 84.2 s, 4.9 GB | 153.5 s, 7.5 GB | 1342 s, 42.4 GB |
@@ -75,7 +75,7 @@ vowel sign and no merge can join them. This limits every trainer equally. The ot
 
 #### Vocab
 
-| vocab | #2501-based | compact | parity-2501 | parity-compact | HF #1974 | parity MAE plain → parity-aware |
+| vocab | toki | compact | parity-toki | parity-compact | HF #1974 | parity MAE plain → parity-aware |
 |---|---|---|---|---|---|---|
 | 32k | 27.8 s, 3.4 GB | 30.3 s, 5.8 GB | 43.4 s, 4.3 GB | 78.2 s, 7.4 GB | 747 s, 41.8 GB | 0.094 → 0.008 |
 | 64k | 27.0 s, 3.9 GB | 33.0 s, 6.1 GB | 47.3 s, 4.8 GB | 83.3 s, 7.5 GB | 923 s, 42.6 GB | 0.090 → 0.008 |
@@ -84,7 +84,7 @@ vowel sign and no merge can join them. This limits every trainer equally. The ot
 
 #### Size
 
-| size | #2501-based | compact | parity-2501 | parity-compact | HF #1974 |
+| size | toki | compact | parity-toki | parity-compact | HF #1974 |
 |---|---|---|---|---|---|
 | 100 MB | 4.2 s, 0.9 GB | 6.2 s, 1.2 GB | 10.5 s, 1.0 GB | 20.2 s, 1.5 GB | 321 s, 6.1 GB |
 | **1 GB** | 28.8 s, 4.0 GB | 51.2 s, 6.6 GB | 44.7 s, 5.1 GB | 89.5 s, 7.7 GB | 1192 s, 42.6 GB |
@@ -103,14 +103,13 @@ grey bar = min to max, black tick = median.
 
 | ratio | min | median | max | settings |
 |---|---|---|---|---|
-| parity-2501 / #2501-based | 1.10× | 1.61× | 2.68× | 15 |
+| parity-toki / toki | 1.10× | 1.61× | 2.68× | 15 |
 | parity-compact / compact | 1.31× | 1.83× | 3.24× | 15 |
-| HF #1974 / parity-2501 | 4.29× | 20.00× | 50.31× | 14 (no 10 GB) |
-| HF `main` / PR #2501 (from [toki](https://github.com/nov3o/toki), 0.5 GB, 8 threads) | 4.63× | 16.82× | 33.58× | 4 (en, code, zh, zh whitespace) |
+| HF #1974 / parity-toki | 4.29× | 20.00× | 50.31× | 14 (no 10 GB) |
 | HF `main` / toki (**estimate, not run**) | 3.82× | 21.84× | 88.86× | HF `main`/#2501 (4 samples) × #2501/toki ([toki](https://github.com/nov3o/toki), 108 settings): min×min, median×median, max×max |
 
-Parity-aware training costs 1.1–3.2× the plain trainer it is built on. HF #1974 is 4–50× slower than parity-2501 and
-the gap grows with the number of languages; that is about the same gap as HF `main`'s own trainer vs PR #2501.
+Parity-aware training costs 1.1–3.2× the plain trainer it is built on. HF #1974 is 4–50× slower than parity-toki and
+the gap grows with the number of languages.
 The hatched bar is not measured: HF `main` vs toki's trainer was never run head to head, so it chains the two
 comparisons that were, and the range is wide.
 
@@ -118,9 +117,9 @@ comparisons that were, and the range is wide.
 
 | name | what | code |
 |---|---|---|
-| #2501-based | plain BPE on the [#2501](https://github.com/huggingface/tokenizers/pull/2501) engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
+| toki | plain BPE: [toki](https://github.com/nov3o/toki)'s trainer, built on PR [#2501](https://github.com/huggingface/tokenizers/pull/2501)'s engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
 | compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
-| parity-2501 | parity-aware BPE on the #2501 engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
+| parity-toki | parity-aware BPE on toki's engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
 | parity-compact | parity-aware BPE on the compact trainer's engine | branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | HF #1974 | parity-aware BPE as merged in HF `main` | [huggingface/tokenizers#1974](https://github.com/huggingface/tokenizers/pull/1974) |
 

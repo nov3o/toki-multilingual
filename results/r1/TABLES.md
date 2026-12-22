@@ -6,8 +6,8 @@ language vs their mean (0 = uniform).
 
 ## Training time, s (wall, whole process)
 
-| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
-|---|---|---|---|---|---|---|
+| setting | toki | compact (#2541) | parity-toki | parity-compact | HF #1974 |
+|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 28.8 | 51.2 | 44.7 | 89.5 | 1192.4 |
 | 1 threads | 92.6 | 117.9 | 102.1 | 155.0 | 959.8 |
 | 2 threads | 71.7 | 75.8 | 84.2 | 153.5 | 1341.7 |
@@ -26,8 +26,8 @@ language vs their mean (0 = uniform).
 
 ## Peak memory, GB
 
-| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
-|---|---|---|---|---|---|---|
+| setting | toki | compact (#2541) | parity-toki | parity-compact | HF #1974 |
+|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 4.01 | 6.61 | 5.09 | 7.68 | 42.63 |
 | 1 threads | 4.19 | 6.42 | 4.83 | 7.48 | 42.25 |
 | 2 threads | 3.97 | 6.49 | 4.86 | 7.47 | 42.43 |
@@ -46,8 +46,8 @@ language vs their mean (0 = uniform).
 
 ## Parity MAE vs uniform (FLORES+ devtest)
 
-| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
-|---|---|---|---|---|---|---|
+| setting | toki | compact (#2541) | parity-toki | parity-compact | HF #1974 |
+|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 0.0877 | 0.0877 | 0.0108 | 0.0108 | 0.0108 |
 | 1 threads | 0.0877 | 0.0877 | 0.0108 | 0.0108 | 0.0108 |
 | 2 threads | 0.0877 | 0.0877 | 0.0108 | 0.0108 | 0.0108 |
@@ -66,8 +66,8 @@ language vs their mean (0 = uniform).
 
 ## Parity MSE vs uniform
 
-| setting | #2501-based | compact (#2541) | parity-2501 | parity-compact | HF #1974 |
-|---|---|---|---|---|---|---|
+| setting | toki | compact (#2541) | parity-toki | parity-compact | HF #1974 |
+|---|---|---|---|---|---|
 | default (1 GB, 8 langs, 8 thr, bytelevel, 131072, none) | 0.0095 | 0.0095 | 0.0001 | 0.0001 | 0.0001 |
 | 1 threads | 0.0095 | 0.0095 | 0.0001 | 0.0001 | 0.0001 |
 | 2 threads | 0.0095 | 0.0095 | 0.0001 | 0.0001 | 0.0001 |
@@ -86,8 +86,8 @@ language vs their mean (0 = uniform).
 
 ## Merges agree (md5 of merges.txt, default setting)
 
-- #2501-based: 1c12072c184b
+- toki: 1c12072c184b
 - compact (#2541): 1c12072c184b
-- parity-2501: 9dde1814cc6c
+- parity-toki: 9dde1814cc6c
 - parity-compact: 9dde1814cc6c
 - HF #1974: 9dde1814cc6c
