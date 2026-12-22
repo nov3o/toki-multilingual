@@ -59,8 +59,7 @@ pre-tokens are long and mostly unique: that is why 2 languages costs more time a
 **Hindi and Bengali** stay at about 2× the mean token count even with parity-aware BPE (Hindi 2.14× at 16
 languages; Bengali 1.66× and Hindi 1.52× at 32). The GPT-2 regex keeps letters together with `\p{L}+`, and their vowel
 signs and virama are combining marks (`Mn`/`Mc`), not letters, so a word is cut into small pieces at almost every
-vowel sign and no merge can join them. This limits every trainer equally; the other languages end within ±8% of the
-mean.
+vowel sign and no merge can join them. This limits every trainer equally. The other languages end at 0.92–0.99× the mean, English lower (0.74× at 16, 0.54× at 32).
 
 #### Threads
 
