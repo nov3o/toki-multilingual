@@ -107,9 +107,12 @@ grey bar = min to max, black tick = median.
 | parity-compact / compact | 1.31× | 1.83× | 3.24× | 15 |
 | HF #1974 / parity-2501 | 4.29× | 20.00× | 50.31× | 14 (no 10 GB) |
 | HF `main` / PR #2501 (from [toki](https://github.com/nov3o/toki), 0.5 GB, 8 threads) | 4.63× | 16.82× | 33.58× | 4 (en, code, zh, zh whitespace) |
+| HF `main` / toki (**estimate, not run**) | 3.82× | 21.84× | 88.86× | HF `main`/#2501 (4 samples) × #2501/toki ([toki](https://github.com/nov3o/toki), 108 settings): min×min, median×median, max×max |
 
 Parity-aware training costs 1.1–3.2× the plain trainer it is built on. HF #1974 is 4–50× slower than parity-2501 and
 the gap grows with the number of languages; that is about the same gap as HF `main`'s own trainer vs PR #2501.
+The hatched bar is not measured: HF `main` vs toki's trainer was never run head to head, so it chains the two
+comparisons that were, and the range is wide.
 
 ## Trainers
 
