@@ -1,74 +1,132 @@
 # toki-multilingual
 
-A multilingual benchmark of BPE trainers: training time, peak memory and parity (how evenly a vocab tokenizes the
-same content in different languages), with the number of languages as a new axis next to the settings of the
-[toki](https://github.com/nov3o/toki) benchmark.
+BPE training on many languages at once: plain and **parity-aware** BPE, time, peak memory and parity (how evenly the
+vocab tokenizes the same content in each language). Same settings as the [toki](https://github.com/nov3o/toki)
+benchmark, plus a new axis: the number of languages.
 
-Results (22 December 2026, Xeon Gold 6240, one run per setting): [results/r1/TABLES.md](results/r1/TABLES.md), figures in
-[results/r1](results/r1). At the default setting (1 GB, 8 languages, 8 threads, vocab 131072) the parity trainers
-give identical merges and parity (MAE 0.011 vs 0.088 for plain BPE); time and peak memory:
+**At the default setting (1 GB, 8 languages, 8 threads, vocab 131 072):** our parity-aware trainer on the #2501
+engine (parity-2501) trains in **45 s with 5.1 GB**. HF `main`'s parity-aware trainer
+([#1974](https://github.com/huggingface/tokenizers/pull/1974)) takes **1192 s and 42.6 GB** for the **same merges**.
+That makes parity-2501 **27× faster with 8× less memory**.
 
-| trainer | wall, s | peak, GB |
+| trainer | kind | time, s | peak memory, GB | parity MAE |
+|---|---|---|---|---|
+| compact ([#2541](https://github.com/huggingface/tokenizers/pull/2541)) | plain | 51 | 6.6 | 0.088 |
+| #2501-based | plain | **29** | **4.0** | 0.088 |
+| parity-compact | parity-aware | 90 | 7.7 | **0.011** |
+| **parity-2501** | parity-aware | **45** | **5.1** | **0.011** |
+| HF #1974 (`main`) | parity-aware | 1192 | 42.6 | **0.011** |
+
+- **Same output.** In every setting, all parity-aware trainers learn identical merges. The two plain trainers also
+  match each other.
+- **Parity works.** On parallel text (FLORES+), plain BPE gives the 8 languages token counts 8.8% off their mean on
+  average. Parity-aware BPE brings that to 1.1%. At 32 languages: 20.5% → 7.4%.
+- **#1974 does not scale.** It doesn't get faster with threads: 960 s on 1 thread, 1073 s on 16. Its time grows
+  with every language: 107 s for 1 language, 1985 s for 32. Ours stay under 90 s at any language count.
+- **10 GB:** our trainers take 4–9 minutes. #1974 wasn't run at 10 GB (too slow).
+
+![languages](results/r1/fig_nlang.png)
+
+## Results
+
+One run per setting. Each table changes **one** axis of the default and keeps the rest. Time is wall time of the
+whole process, including reading the text and pre-tokenization. Full tables, MSE included:
+[results/r1/TABLES.md](results/r1/TABLES.md); raw runs: `results/r1/job*.tsv`.
+
+#### Languages (1 GB in total, equal bytes per language)
+
+| languages | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+|---|---|---|---|---|---|
+| 1 | 15.7 s, 1.9 GB | 10.4 s, 1.9 GB | 23.0 s, 1.9 GB | 25.0 s, 1.9 GB | 107 s, 3.6 GB |
+| 4 | 40.5 s, 4.7 GB | 25.7 s, 3.3 GB | 76.3 s, 5.3 GB | 33.2 s, 3.9 GB | 465 s, 28.9 GB |
+| **8** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
+| 16 | 32.1 s, 5.2 GB | 23.8 s, 3.5 GB | 80.3 s, 6.9 GB | 49.5 s, 4.4 GB | 1538 s, 32.8 GB |
+| 32 | 46.5 s, 4.8 GB | 28.0 s, 3.5 GB | 66.9 s, 6.6 GB | 39.5 s, 4.0 GB | 1985 s, 29.0 GB |
+
+| languages | parity MAE, plain | parity MAE, parity-aware (all three) |
 |---|---|---|
-| compact | 51 | 6.6 |
-| #2501-based | 29 | 4.0 |
-| parity-compact | 90 | 7.7 |
-| parity-2501 | 45 | 5.1 |
-| HF #1974 | 1192 | 42.6 |
+| 1 | 0 | 0 |
+| 4 | 0.122 | **0.025** |
+| 8 | 0.088 | **0.011** |
+| 16 | 0.176 | **0.142** |
+| 32 | 0.205 | **0.074** |
 
-parity-2501 is 27x faster than HF #1974 with 8x less memory; #1974 does not get faster with more threads (960 s on
-1 thread, 1073 s on 16). Wall time includes reading the text from network storage and pre-tokenization; the jobs
-ran side by side on shared nodes, so expect a few seconds of noise on the short runs.
+#### Threads
+
+| threads | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+|---|---|---|---|---|---|
+| 1 | 117.9 s, 6.4 GB | 92.6 s, 4.2 GB | 155.0 s, 7.5 GB | 102.1 s, 4.8 GB | 960 s, 42.3 GB |
+| 2 | 75.8 s, 6.5 GB | 71.7 s, 4.0 GB | 153.5 s, 7.5 GB | 84.2 s, 4.9 GB | 1342 s, 42.4 GB |
+| 4 | 53.2 s, 6.5 GB | 43.5 s, 4.0 GB | 102.7 s, 7.4 GB | 76.3 s, 4.9 GB | 1056 s, 42.3 GB |
+| **8** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
+| 16 | 43.1 s, 6.7 GB | 17.8 s, 4.1 GB | 66.8 s, 7.7 GB | 47.7 s, 5.5 GB | 1073 s, 43.0 GB |
+
+![threads](results/r1/fig_threads.png)
+
+#### Vocab
+
+| vocab | compact | #2501-based | parity-compact | parity-2501 | HF #1974 | parity MAE plain → parity-aware |
+|---|---|---|---|---|---|---|
+| 32k | 30.3 s, 5.8 GB | 27.8 s, 3.4 GB | 78.2 s, 7.4 GB | 43.4 s, 4.3 GB | 747 s, 41.8 GB | 0.094 → 0.008 |
+| 64k | 33.0 s, 6.1 GB | 27.0 s, 3.9 GB | 83.3 s, 7.5 GB | 47.3 s, 4.8 GB | 923 s, 42.6 GB | 0.090 → 0.008 |
+| **128k** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB | 0.088 → 0.011 |
+| 256k | 51.1 s, 7.1 GB | 37.9 s, 4.1 GB | 82.1 s, 8.2 GB | 55.6 s, 5.2 GB | 1215 s, 43.3 GB | 0.089 → 0.026 |
+
+#### Size
+
+| size | compact | #2501-based | parity-compact | parity-2501 | HF #1974 |
+|---|---|---|---|---|---|
+| 100 MB | 6.2 s, 1.2 GB | 4.2 s, 0.9 GB | 20.2 s, 1.5 GB | 10.5 s, 1.0 GB | 321 s, 6.1 GB |
+| **1 GB** | 51.2 s, 6.6 GB | 28.8 s, 4.0 GB | 89.5 s, 7.7 GB | 44.7 s, 5.1 GB | 1192 s, 42.6 GB |
+| 10 GB | 363 s, 50.3 GB | 247 s, 31.7 GB | 521 s, 65.9 GB | 454 s, 37.0 GB | not run (too slow) |
+
+**Noise:** the 10 jobs ran side by side on shared nodes and read the text from network storage. Short runs carry a
+few seconds of noise, e.g. compact on 4 vs 8 threads (53 vs 51 s), or 16 vs 8 languages. The large gaps (#1974 vs
+the rest) are far outside it.
 
 ## Trainers
 
-| name | what | source |
+| name | what | code |
 |---|---|---|
-| compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541), branch `parity-compact` of nov3o/tokenizers |
-| #2501-based | plain BPE on the #2501 engine | branch `parity-2501` of nov3o/tokenizers |
-| parity-compact | parity-aware BPE on the compact trainer's engine | branch `parity-compact` |
-| parity-2501 | parity-aware BPE on the #2501 engine | branch `parity-2501` |
-| HF #1974 (Rust) | parity-aware BPE as merged in HF main ([#1974](https://github.com/huggingface/tokenizers/pull/1974)) | HF main |
+| compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
+| #2501-based | plain BPE on the [#2501](https://github.com/huggingface/tokenizers/pull/2501) engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
+| parity-compact | parity-aware BPE on the compact trainer's engine | branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
+| parity-2501 | parity-aware BPE on the #2501 engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
+| HF #1974 | parity-aware BPE as merged in HF `main` | [huggingface/tokenizers#1974](https://github.com/huggingface/tokenizers/pull/1974) |
 
-Parity-aware BPE: Foroutan, Meister et al., [Parity-Aware Byte-Pair Encoding](https://arxiv.org/abs/2508.04796):
-each merge goes to the language that is currently compressed worst on a parallel dev set.
+Parity-aware BPE: Foroutan, Meister et al.,
+[Parity-Aware Byte-Pair Encoding: Improving Cross-lingual Fairness in Tokenization](https://arxiv.org/abs/2508.04796).
+Each merge goes to the language that is currently compressed worst on a parallel dev set.
 
-All runs are from Rust (HF `tokenizers` 1.0 has no Python training API yet).
+All runs are from Rust: one driver ([`driver/`](driver)) built against each `tokenizers` checkout. HF `tokenizers`
+1.0 has no Python training API yet.
 
-## Settings
+## Setup
 
-Default: 1 GB of text in total, 8 languages with equal bytes each, 8 threads, GPT-2 byte-level pre-tokenizer, vocab
-131072, no normalizer. Then one axis at a time (`grid.py`): threads 1 / 2 / 4 / 16; vocab 32k / 64k / 256k; size
-100 MB / 10 GB; languages 1 / 4 / 16 / 32. HF #1974 is not run at 10 GB (too slow; shown as "not run"); its
-Python version runs at the default setting only.
-
-Languages (`langs.tsv`), in this order (N languages = the first N): en, zh, es, fr, de, ru, ja, pt, it, ar, ko, hi,
-nl, pl, tr, vi, id, fa, uk, sv, cs, th, el, he, ro, hu, da, fi, bn, no, bg, ms. `TM_LANGS=code,code,...` overrides it.
-
-Data: [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), English from
-[FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb) (FineWeb-2 has no English). Dev set of the
-parity-aware trainers: [FLORES+](https://huggingface.co/datasets/openlanguagedata/flores_plus) `dev`.
-
-## Metrics
-
-- time: wall time of the whole training process (`tm.py`), and the trainer's own feed + train time;
-- peak memory: peak RSS;
-- parity: encode FLORES+ `devtest` (1012 sentences, the same in every language) with the trained vocab; with t_l the
-  token count of language l and m their mean, MAE = mean |t_l / m − 1| and MSE = mean (t_l / m − 1)², so 0 means
-  every language takes the same number of tokens (uniform).
-
-Merges are checked to be identical between the parity trainers and between the plain trainers (md5 in the tables).
+- **Default:** 1 GB of text in total, 8 languages with equal bytes each, 8 threads, GPT-2 byte-level pre-tokenizer,
+  vocab 131 072, no normalizer. Then one axis at a time ([`grid.py`](grid.py)): threads 1 / 2 / 4 / 16, vocab
+  32k / 64k / 256k, size 100 MB / 10 GB, languages 1 / 4 / 16 / 32.
+- **Languages** ([`langs.tsv`](langs.tsv)), N languages = the first N: en, zh, es, fr, de, ru, ja, pt, it, ar, ko,
+  hi, nl, pl, tr, vi, id, fa, uk, sv, cs, th, el, he, ro, hu, da, fi, bn, no, bg, ms.
+- **Data:** [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), English from
+  [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb). Dev set of the parity-aware trainers:
+  [FLORES+](https://huggingface.co/datasets/openlanguagedata/flores_plus) `dev`.
+- **Parity:** encode FLORES+ `devtest` (1012 sentences, the same in every language) with the trained vocab. With
+  t_l the token count of language l and m their mean: MAE = mean |t_l / m − 1|, MSE = mean (t_l / m − 1)². 0 means
+  every language takes the same number of tokens.
+- **Memory:** peak RSS of the process.
+- **Hardware:** EPFL RCP cluster, Intel Xeon Gold 6240, 10 CPU jobs in parallel. Every run is pinned to exactly
+  <threads> cores and has its own timeout.
 
 ## Run
 
 ```bash
 python3 prepare.py <data> <flores jsonl dir>   # per-language text + FLORES+
-driver/                                       # tmbench, built against each tokenizers checkout (Cargo.toml.in)
-bash job.sh <overall timeout> <results dir>   # the whole grid under guard.sh (hard timeout, stale-log kill)
+# driver/: fill @HF@ in Cargo.toml.in with a tokenizers checkout, cargo build --release
+./submit.sh <commit> <name>                    # 10 runai CPU jobs, longest runs first (grid.py shard)
 python3 report.py <results dir>               # TABLES.md and figures
 ```
 
-Every run is pinned to exactly <threads> cores and has its own timeout; a run that times out is recorded as
-TIMEOUT, not retried.
+## Acknowledgements
 
-Compute: EPFL RCP cluster (one CPU job).
+The experiments ran on the EPFL RCP cluster. Thanks to EPFL RCP for the compute.
