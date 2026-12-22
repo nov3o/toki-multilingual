@@ -4,7 +4,22 @@ A multilingual benchmark of BPE trainers: training time, peak memory and parity 
 same content in different languages), with the number of languages as a new axis next to the settings of the
 [toki](https://github.com/nov3o/toki) benchmark.
 
-Results: not run yet.
+Results (22 December 2026, Xeon Gold 6240, one run per setting): [results/r1/TABLES.md](results/r1/TABLES.md), figures in
+[results/r1](results/r1). At the default setting (1 GB, 8 languages, 8 threads, vocab 131072) the parity trainers
+give identical merges and parity (MAE 0.011 vs 0.088 for plain BPE); time and peak memory:
+
+| trainer | wall, s | peak, GB |
+|---|---|---|
+| compact | 51 | 6.6 |
+| #2501-based | 29 | 4.0 |
+| parity-compact | 90 | 7.7 |
+| parity-2501 | 45 | 5.1 |
+| HF #1974 (Rust) | 1192 | 42.6 |
+| HF #1974 (Python 0.23.3) | 1083 | 46.9 |
+
+parity-2501 is 27x faster than HF #1974 with 8x less memory; #1974 does not get faster with more threads (960 s on
+1 thread, 1073 s on 16). Wall time includes reading the text from network storage and pre-tokenization; the jobs
+ran side by side on shared nodes, so expect a few seconds of noise on the short runs.
 
 ## Trainers
 

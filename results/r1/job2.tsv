@@ -1,0 +1,2 @@
+axis	size_mb	threads	pretok	vocab	norm	nlang	trainer	rep	wall_s	peak_gb	train_s	feed_s	merges	merges_md5	mae	mse	status
+nlang	1000	8	bytelevel	131072	none	32	h1974	1	1985.27	28.96	1961.862	15.314	130867	46cf6bc05e30	0.07371	0.029315	ok
