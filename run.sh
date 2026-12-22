@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.sh <results_dir>: every run of grid.py, one at a time, pinned to exactly <threads> cores from core 0.
+# run.sh <results_dir> [run list, default: all of grid.py list]: every run of grid.py, one at a time, pinned to exactly <threads> cores from core 0.
 # Env: TM_DATA (data dir), TM_BIN (dir with tmbench-pc, tmbench-p2501, tmbench-hfmain), TM_PY (python of the venv
 # with tokenizers 0.23.3, also used for templates and the parity eval).
 # Each run has its own timeout (timeout_for below); a run that times out is written as TIMEOUT and the grid goes on
@@ -16,7 +16,7 @@ timeout_for() {  # <trainer> <size_mb> <threads> -> seconds
         */100) echo 900 ;;  */1000) echo 2700 ;;  *) echo 10800 ;;
     esac
 }
-python3 grid.py list | while read axis size th pt v nm nl tr rep; do
+{ [ $# -ge 2 ] && cat $2 || python3 grid.py list; } | while read axis size th pt v nm nl tr rep; do
     key="$axis\t$size\t$th\t$pt\t$v\t$nm\t$nl\t$tr\t$rep\t"
     grep -qP "^$key" $TSV && continue
     langs=$(python3 -c "import grid; print(','.join(r[0] for r in grid.langs()[:$nl]))")

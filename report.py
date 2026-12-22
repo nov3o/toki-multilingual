@@ -8,7 +8,8 @@ import collections, csv, os, sys
 import grid
 
 res = sys.argv[1]
-rows = list(csv.DictReader(open(f"{res}/results.tsv"), delimiter="\t"))
+import glob
+rows = [r for f in sorted(glob.glob(f"{res}/**/results.tsv", recursive=True)) for r in csv.DictReader(open(f), delimiter="\t")]
 NAMES = {"compact": "compact (#2541)", "t2501": "#2501-based", "pcompact": "parity-compact", "p2501": "parity-2501",
          "h1974": "HF #1974 (Rust)", "h1974py": "HF #1974 (Python 0.23.3)"}
 KEYS = ["size_mb", "threads", "pretok", "vocab", "norm", "nlang"]

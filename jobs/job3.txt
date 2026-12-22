@@ -1,0 +1,7 @@
+threads 1000 4 bytelevel 131072 none 8 h1974 1
+nlang 1000 8 bytelevel 131072 none 32 compact 1
+threads 1000 4 bytelevel 131072 none 8 p2501 1
+default 1000 8 bytelevel 131072 none 8 compact 1
+threads 1000 16 bytelevel 131072 none 8 compact 1
+nlang 1000 8 bytelevel 131072 none 4 pcompact 1
+nlang 1000 8 bytelevel 131072 none 1 p2501 1

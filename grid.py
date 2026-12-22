@@ -59,9 +59,34 @@ def bytes_needed():
     return need
 
 
+def cost(s, t):
+    """rough seconds of one run, from the 100 MB calibration and the earlier 1 GB runs (only to balance the jobs)"""
+    base = 2400 if t.startswith("h1974") else 60
+    f = {1: 5, 2: 3, 4: 1.7, 8: 1, 16: 0.8}[s["threads"]] * {32768: 0.4, 65536: 0.6, 131072: 1, 262144: 1.6}[s["vocab"]]
+    f *= {100: 0.13, 1000: 1, 10000: 12}[s["size_mb"]] * {1: 0.5, 4: 0.8, 8: 1, 16: 1.5, 32: 2.5}[s["nlang"]]
+    return base * f
+
+
+def shards(n):
+    """longest runs first, each to the job with the least work so far"""
+    jobs = [[0.0, []] for _ in range(n)]
+    for axis, s, t, r in sorted(runs(), key=lambda x: -cost(x[1], x[2])):
+        j = min(jobs, key=lambda x: x[0]); j[0] += cost(s, t); j[1].append((axis, s, t, r))
+    return jobs
+
+
+def line(axis, s, t, r):
+    return f'{axis} {s["size_mb"]} {s["threads"]} {s["pretok"]} {s["vocab"]} {s["norm"]} {s["nlang"]} {t} {r}'
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "list":
         for axis, s, t, r in runs():
-            print(axis, s["size_mb"], s["threads"], s["pretok"], s["vocab"], s["norm"], s["nlang"], t, r)
+            print(line(axis, s, t, r))
+    elif sys.argv[1] == "shard":      # shard <n> <dir>: dir/job<k>.txt run lists, est. hours per job
+        os.makedirs(sys.argv[3], exist_ok=True)
+        for k, (c, rs) in enumerate(shards(int(sys.argv[2]))):
+            open(f"{sys.argv[3]}/job{k}.txt", "w").write("".join(line(*x) + "\n" for x in rs))
+            print(f"job{k}: {len(rs)} runs, est {c / 3600:.1f} h")
     elif sys.argv[1] == "need":
         n = bytes_needed(); print(n, sum(n.values()) / 1e9, "GB")
