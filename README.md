@@ -13,6 +13,9 @@ BPE on top of it.
 ([#1974](https://github.com/huggingface/tokenizers/pull/1974)) takes **1279 s and 42.6 GB** for the **same merges**.
 That makes parity-toki **31× faster with 8× less memory**.
 
+Parity-compact is proposed to Hugging Face as [huggingface/tokenizers#2921](https://github.com/huggingface/tokenizers/pull/2921)
+(16× faster than #1974, on top of the compact trainer, [#2541](https://github.com/huggingface/tokenizers/pull/2541)).
+
 | trainer | kind | time, s | peak memory, GB | parity MAE |
 |---|---|---|---|---|
 | toki | plain | **24** | **4.0** | 0.088 |
@@ -125,7 +128,7 @@ comparisons that were, and the range is wide.
 | toki | plain BPE: [toki](https://github.com/nov3o/toki)'s trainer, built on PR [#2501](https://github.com/huggingface/tokenizers/pull/2501)'s engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
 | compact | plain BPE, compact trainer | [huggingface/tokenizers#2541](https://github.com/huggingface/tokenizers/pull/2541); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | parity-toki | parity-aware BPE on toki's engine | branch [`parity-2501`](https://github.com/nov3o/tokenizers/tree/parity-2501) |
-| parity-compact | parity-aware BPE on the compact trainer's engine | branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
+| parity-compact | parity-aware BPE on the compact trainer's engine | **proposed upstream:** [huggingface/tokenizers#2921](https://github.com/huggingface/tokenizers/pull/2921); branch [`parity-compact`](https://github.com/nov3o/tokenizers/tree/parity-compact) |
 | HF #1974 | parity-aware BPE as merged in HF `main` | [huggingface/tokenizers#1974](https://github.com/huggingface/tokenizers/pull/1974) |
 
 Parity-aware BPE: Foroutan, Meister et al.,
