@@ -5,10 +5,11 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 res, yk = sys.argv[1], sys.argv[2]
 KEYS = ["axis", "size_mb", "threads", "vocab", "nlang"]
 t = collections.defaultdict(dict)
+med = lambda x: statistics.median(x)
 for f in sorted(glob.glob(f"{res}/**/*.tsv", recursive=True)):
     for r in csv.DictReader(open(f), delimiter="\t"):
         if r.get("status") == "ok":
-            t[tuple(r[k] for k in KEYS)][r["trainer"]] = float(r["wall_s"])
+            t[tuple(r[k] for k in KEYS)].setdefault(r["trainer"], []).append(float(r["wall_s"]))
 def lab(k):
     a, s, th, v, n = k
     return {"default": "default", "size_mb": f"{int(s)/1000:g} GB", "threads": f"{th} thr",
@@ -17,7 +18,7 @@ pairs = [("parity-toki / toki", "p2501", "t2501"), ("parity-compact / compact", 
          ("HF #1974 / parity-toki", "h1974", "p2501")]
 rows = []
 for name, a, b in pairs:
-    rows.append((name, [(lab(k), k[0], d[a] / d[b]) for k, d in t.items() if a in d and b in d]))
+    rows.append((name, [(lab(k), k[0], med(d[a]) / med(d[b])) for k, d in t.items() if a in d and b in d]))
 m = {}
 for r in csv.DictReader(open(yk)):
     m.setdefault(r["case"], {})[r["arm"]] = float(r["median_pipeline_seconds"])

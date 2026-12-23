@@ -1,10 +1,10 @@
 """report.py <results_dir>: tables (results_dir/TABLES.md) and figures (results_dir/fig_*.png) from results.tsv.
 
-Every cell is the mean of the repeats that finished. "not run" = left out of the grid (HF #1974 at 10 GB, too
+Every cell is the median of the 3 runs. "not run" = left out of the grid (HF #1974 at 10 GB, too
 slow); TIMEOUT / FAIL = the run hit its own timeout or failed. Parity: MAE of FLORES+ devtest token counts per
 language vs their mean (0 = uniform).
 """
-import collections, csv, os, sys
+import collections, csv, os, statistics, sys
 import grid
 
 res = sys.argv[1]
@@ -30,7 +30,7 @@ def get(axis, s, t, field):
     v = [float(r[field]) for r in cell.get(k, []) if r[field] not in ("-", "")]
     if not v:
         return status.get(k, "")
-    m = sum(v) / len(v)
+    m = statistics.median(v)
     return f"{m:.4f}" if field in ("mae", "mse") else f"{m:.1f}" if field == "wall_s" else f"{m:.2f}"
 
 
