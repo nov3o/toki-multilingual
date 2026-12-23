@@ -13,15 +13,14 @@ AXES = {
     "size_mb": [100, 10000],
     "nlang": [1, 2, 4, 16, 32],
 }
-# trainer -> (build, kind); h1974py is HF #1974 through the released Python package (tokenizers 0.23.3)
+# trainer -> (build, kind)
 TRAINERS = {
     "compact": ("pc", "plain"), "t2501": ("p2501", "plain"),
     "pcompact": ("pc", "parity"), "p2501": ("p2501", "parity"),
     "h1974": ("hfmain", "parity"),
 }
 REPS = [int(x) for x in os.environ.get("TM_REPS", "1").split(",")]   # repeat numbers to run (r1 = 1; reruns 2,3)
-# h1974py: default setting only (Python vs Rust check)
-SKIP = {("h1974", "size_mb", 10000), ("h1974py", "size_mb", 10000)}   # too slow: shown as "not run"
+SKIP = {("h1974", "size_mb", 10000)}   # too slow: shown as "not run"
 
 
 def langs(path=os.path.join(HERE, "langs.tsv")):
@@ -44,7 +43,7 @@ def settings():
 def runs():
     for axis, s in settings():
         for t in TRAINERS:
-            if (t, axis, s.get(axis)) in SKIP or (t == "h1974py" and axis != "default"):
+            if (t, axis, s.get(axis)) in SKIP:
                 continue
             for r in REPS:
                 yield axis, s, t, r

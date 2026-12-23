@@ -23,8 +23,7 @@ timeout_for() {  # <trainer> <size_mb> <threads> -> seconds
     bl=0; case $pt in bytelevel|llama3|gpt4o) bl=1;; esac
     build=$(python3 -c "import grid; print(grid.TRAINERS['$tr'][0])"); kind=$(python3 -c "import grid; print(grid.TRAINERS['$tr'][1])")
     o=$RES/runs/${axis}_${size}_${th}_${pt}_${v}_${nm}_${nl}_${tr}_${rep}; rm -rf $o; mkdir -p $o
-    if [ $tr = h1974py ]; then cmd="$PY py1974.py $D $langs $((size * 1000000)) $v $pt $nm $o"
-    else cmd="$B/tmbench-$build $kind templates/${pt}_${nm}.json $D $langs $((size * 1000000)) $v $o $bl"; fi
+    cmd="$B/tmbench-$build $kind templates/${pt}_${nm}.json $D $langs $((size * 1000000)) $v $o $bl"
     T=$(timeout_for $tr $size $th); echo "$(date +%T) RUN $axis $size MB $th thr $pt $v $nm $nl langs $tr rep $rep (timeout $T s)"
     ( while sleep 60; do echo "$(date +%T) .. $tr running"; done ) & hb=$!
     RAYON_NUM_THREADS=$th timeout --kill-after=60 $T taskset -c 0-$((th - 1)) python3 tm.py $cmd < /dev/null > $o/log 2>&1; rc=$?
